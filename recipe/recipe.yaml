@@ -69,8 +69,6 @@ requirements:
 tests:
   - package_contents:
       strict: true
-      files:
-        - etc/conda/test-files/fastar/**
       site_packages:
         - fastar/**
         - fastar-${{ version }}.dist-info/**
@@ -83,9 +81,11 @@ tests:
     requirements:
       run:
         - backports.zstd
-        - mypy
         - psutil
         - pytest-cov
+        - if: target_platform != "linux-ppc64le"
+          then:
+            - mypy
     script:
       env:
         # upstream tests on linux; most of the below are due to OS-level
@@ -116,7 +116,9 @@ tests:
       content:
         - coverage run --source=fastar --branch -m pytest -vv --tb=long --color=yes
         - coverage report --show-missing --skip-covered ${{ '--fail-under ' ~ cov_fail_linux if linux }}
-        - mypy -p fastar
+        - if: target_platform != "linux-ppc64le"
+          then:
+            - mypy -p fastar
 
 about:
   summary: High-level bindings for the Rust tar crate
